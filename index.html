@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLOCKCHAIN — Command</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --bg-2: #111114;
+      --crimson: #9f1239;
+      --crimson-dim: #7f1d1d;
+      --amber: #f59e0b;
+      --steel: #64748b;
+      --steel-2: #94a3b8;
+      --glass: rgba(18, 18, 22, 0.72);
+      --line: rgba(148, 163, 184, 0.18);
+      --text: #e8e4dc;
+      --muted: #8b919c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: "IBM Plex Mono", ui-monospace, monospace; }
+    body {
+      background:
+        radial-gradient(1200px 500px at 10% -10%, rgba(159, 18, 57, 0.22), transparent 55%),
+        radial-gradient(900px 400px at 90% 0%, rgba(245, 158, 11, 0.08), transparent 50%),
+        var(--bg);
+    }
+    .app { min-height: 100%; display: flex; flex-direction: column; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 14px 22px;
+      background: rgba(10,10,10,0.78);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: baseline; gap: 12px; }
+    .brand h1 { font-family: Oswald, sans-serif; letter-spacing: 0.14em; font-size: 20px; font-weight: 600; }
+    .brand span { color: var(--amber); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    nav button {
+      background: transparent; color: var(--steel-2); border: 1px solid transparent;
+      font: inherit; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 8px 10px; cursor: pointer; border-radius: 2px;
+    }
+    nav button.active { color: var(--text); border-color: var(--crimson); background: rgba(159,18,57,0.18); }
+    nav button:hover { color: var(--amber); }
+    main { flex: 1; padding: 28px 22px 48px; max-width: 1180px; width: 100%; margin: 0 auto; }
+    .view { display: none; animation: in 280ms ease; }
+    .view.on { display: block; }
+    @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .kicker { color: var(--amber); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; margin-bottom: 8px; }
+    h2 { font-family: Oswald, sans-serif; font-size: clamp(28px, 4vw, 48px); letter-spacing: 0.04em; line-height: 1.05; margin-bottom: 10px; }
+    .lede { color: var(--muted); max-width: 62ch; line-height: 1.6; margin-bottom: 28px; }
+    .grid { display: grid; gap: 14px; }
+    .g3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .g2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .card {
+      background: var(--glass); border: 1px solid var(--line); border-radius: 4px;
+      padding: 18px; backdrop-filter: blur(18px);
+    }
+    .card h3 { font-family: Oswald, sans-serif; font-size: 18px; letter-spacing: 0.06em; margin-bottom: 8px; }
+    .card p, .card li { color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .stat { font-family: Oswald, sans-serif; font-size: 32px; color: var(--amber); }
+    .tag { display: inline-block; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--crimson); border: 1px solid var(--crimson); padding: 3px 7px; margin-bottom: 10px; }
+    .lyrics { white-space: pre-wrap; font-size: 14px; line-height: 1.8; color: var(--text); }
+    .exit {
+      min-height: 52vh; display: grid; place-items: center; text-align: center;
+      border: 1px solid var(--line); background: linear-gradient(180deg, rgba(159,18,57,0.12), transparent);
+    }
+    .exit h2 { font-size: clamp(42px, 8vw, 92px); color: var(--crimson); text-shadow: 0 0 40px rgba(159,18,57,0.45); }
+    .id-row { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--steel-2); border-bottom: 1px dashed var(--line); padding: 8px 0; }
+    footer { padding: 16px 22px; border-top: 1px solid var(--line); color: var(--steel); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+    @media (max-width: 720px) { header { flex-direction: column; align-items: flex-start; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>GLOCKCHAIN</h1>
+        <span>Command / v1.0</span>
+      </div>
+      <nav>
+        <button class="active" data-view="home">Home</button>
+        <button data-view="system">Design System</button>
+        <button data-view="lyrics">The Lyrics</button>
+        <button data-view="exit">Exit Sign</button>
+        <button data-view="grip">8 Grip ID</button>
+      </nav>
+    </header>
+
+    <main>
+      <section id="home" class="view on">
+        <p class="kicker">Sector 08 // Live</p>
+        <h2>CORPORATE PRISON.<br>QUIET REBELLION.</h2>
+        <p class="lede">Command surface for GLOCKCHAIN. Cold steel over blood-red control. This is the dashboard you open when the chain still holds and the exit is only a rumor.</p>
+        <div class="grid g3">
+          <article class="card"><div class="tag">Uplink</div><div class="stat">04</div><h3>ACTIVE NODES</h3><p>Edge cells reporting. Latency under 40ms. No corporate handshake required.</p></article>
+          <article class="card"><div class="tag">Ledger</div><div class="stat">8-GRIP</div><h3>IDENTITY LOCK</h3><p>Biometric control stack online. Eight points of contact. One name on the file.</p></article>
+          <article class="card"><div class="tag">Signal</div><div class="stat">72</div><h3>BPM / PULSE</h3><p>Outlaw cinematic trap tempo. The building hums at the same rate as the verse.</p></article>
+        </div>
+      </section>
+
+      <section id="system" class="view">
+        <p class="kicker">Foundation</p>
+        <h2>DESIGN SYSTEM</h2>
+        <p class="lede">Tokens locked. Do not drift. Deep black field, blood crimson accent, acid amber signal, cold steel type.</p>
+        <div class="grid g2">
+          <article class="card">
+            <h3>COLOR</h3>
+            <p>#0A0A0A background · #9F1239 crimson · #F59E0B amber · #64748B steel</p>
+          </article>
+          <article class="card">
+            <h3>TYPE</h3>
+            <p>Oswald for titles. IBM Plex Mono for body, IDs, and telemetry. Letter-spacing is part of the voice.</p>
+          </article>
+          <article class="card">
+            <h3>SURFACE</h3>
+            <p>Glass panels, 4px corners, hairline steel borders, crimson active states only.</p>
+          </article>
+          <article class="card">
+            <h3>TONE</h3>
+            <p>Brutalist labels. No cute copy. Rebellion stays quiet until the exit sign lights.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="lyrics" class="view">
+        <p class="kicker">Narrative core</p>
+        <h2>THE LYRICS</h2>
+        <p class="lede">Cold Case pocket. No guest names. The file stays open.</p>
+        <article class="card lyrics">They stamped a number on the glass and called it home
+Eight-grip handshake, never shake alone
+Amber on the ledger, crimson on the floor
+Exit sign buzzing like it wants a war
+
+Chain don’t glitter, chain just hold
+Quiet in the stairwell, loud in the code
+If the building breathing, I been matching tempo
+72 in the chest — that’s the only tempo</article>
+      </section>
+
+      <section id="exit" class="view">
+        <div class="exit card">
+          <p class="kicker">Atmospheric</p>
+          <h2>EXIT</h2>
+          <p class="lede" style="margin: 0 auto;">Not a door. A rumor with voltage. When this sign is the only warm light in the hall, you already chose.</p>
+        </div>
+      </section>
+
+      <section id="grip" class="view">
+        <p class="kicker">Biometric control</p>
+        <h2>8 GRIP ID SYSTEM</h2>
+        <p class="lede">Identity is eight contact points. Miss one and the chain treats you as inventory.</p>
+        <article class="card">
+          <div class="id-row"><span>01 PRINT</span><span>RIGHT INDEX // LOCKED</span></div>
+          <div class="id-row"><span>02 PRINT</span><span>LEFT INDEX // LOCKED</span></div>
+          <div class="id-row"><span>03 PALM</span><span>DOMINANT // WARM</span></div>
+          <div class="id-row"><span>04 VOICE</span><span>LOW REGISTER // MATCH</span></div>
+          <div class="id-row"><span>05 GAIT</span><span>STAIRWELL SAMPLE // HOLD</span></div>
+          <div class="id-row"><span>06 PULSE</span><span>72 BPM // SYNC</span></div>
+          <div class="id-row"><span>07 KEY</span><span>SECTOR 08 TOKEN // LIVE</span></div>
+          <div class="id-row"><span>08 NAME</span><span>REDACTED ON FILE</span></div>
+        </article>
+      </section>
+    </main>
+
+    <footer>GLOCKCHAIN · Ship build 2026-09-20 · Single-file command surface</footer>
+  </div>
+  <script>
+    const buttons = document.querySelectorAll("nav button");
+    const views = document.querySelectorAll(".view");
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        buttons.forEach((b) => b.classList.remove("active"));
+        views.forEach((v) => v.classList.remove("on"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.view).classList.add("on");
+      });
+    });
+  </script>
+</body>
+</html>
